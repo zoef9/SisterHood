@@ -1,5 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
+import { useNotifications } from "@/hooks/use-notifications";
 import { 
   Home, 
   User, 
@@ -7,13 +8,15 @@ import {
   MessageCircle, 
   Heart, 
   LogOut,
-  Sparkles
+  Sparkles,
+  Bell
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Sidebar() {
   const [location] = useLocation();
   const { user, logout } = useAuth();
+  const { unreadCount } = useNotifications();
 
   const navItems = [
     { href: "/", label: "Home", icon: Home },
@@ -31,12 +34,17 @@ export function Sidebar() {
         <div className="flex justify-around items-center h-16 px-4">
           {navItems.map((item) => (
             <Link key={item.href} href={item.href} className={cn(
-              "flex flex-col items-center justify-center p-2 rounded-lg transition-colors",
+              "flex flex-col items-center justify-center p-2 rounded-lg transition-colors relative",
               location === item.href 
                 ? "text-primary bg-primary/10" 
                 : "text-muted-foreground hover:text-primary hover:bg-muted"
             )}>
               <item.icon className="w-6 h-6" />
+              {item.label === "Messages" && unreadCount > 0 && (
+                <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white ring-2 ring-white">
+                  {unreadCount}
+                </span>
+              )}
               <span className="text-[10px] font-medium mt-1">{item.label}</span>
             </Link>
           ))}
@@ -56,19 +64,34 @@ export function Sidebar() {
 
         <div className="px-4 py-6 flex-1 overflow-y-auto">
           <div className="space-y-1">
-            <h3 className="px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Menu</h3>
+            <div className="flex items-center justify-between px-4 mb-2">
+              <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Menu</h3>
+              {unreadCount > 0 && (
+                <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary animate-pulse">
+                  <Bell className="w-3 h-3" />
+                  <span className="text-[10px] font-bold">{unreadCount}</span>
+                </div>
+              )}
+            </div>
             {navItems.map((item) => (
               <Link key={item.href} href={item.href} className={cn(
-                "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group",
+                "flex items-center justify-between gap-3 px-4 py-3 rounded-xl transition-all duration-200 group",
                 location === item.href 
                   ? "bg-primary text-white shadow-lg shadow-primary/20" 
                   : "text-muted-foreground hover:bg-primary/5 hover:text-primary"
               )}>
-                <item.icon className={cn(
-                  "w-5 h-5 transition-transform group-hover:scale-110",
-                  location === item.href ? "text-white" : "text-current"
-                )} />
-                <span className="font-medium">{item.label}</span>
+                <div className="flex items-center gap-3">
+                  <item.icon className={cn(
+                    "w-5 h-5 transition-transform group-hover:scale-110",
+                    location === item.href ? "text-white" : "text-current"
+                  )} />
+                  <span className="font-medium">{item.label}</span>
+                </div>
+                {item.label === "Messages" && unreadCount > 0 && location !== item.href && (
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white group-hover:bg-primary/20 group-hover:text-primary transition-colors">
+                    {unreadCount}
+                  </span>
+                )}
               </Link>
             ))}
           </div>

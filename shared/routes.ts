@@ -135,6 +135,30 @@ export const api = {
       },
     },
   },
+  notifications: {
+    list: {
+      method: "GET" as const,
+      path: "/api/notifications",
+      responses: {
+        200: z.array(z.custom<typeof notifications.$inferSelect>()),
+      },
+    },
+    markRead: {
+      method: "PATCH" as const,
+      path: "/api/notifications/:id/read",
+      responses: {
+        200: z.custom<typeof notifications.$inferSelect>(),
+        404: errorSchemas.notFound,
+      },
+    },
+    unreadCount: {
+      method: "GET" as const,
+      path: "/api/notifications/unread-count",
+      responses: {
+        200: z.object({ count: z.number() }),
+      },
+    },
+  },
 };
 
 export function buildUrl(path: string, params?: Record<string, string | number>): string {

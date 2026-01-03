@@ -59,7 +59,26 @@ export async function registerRoutes(
     res.json(user);
   });
 
-  // Connections
+  // Notifications
+  app.get(api.notifications.list.path, isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    const notifications = await storage.getNotifications(userId);
+    res.json(notifications);
+  });
+
+  app.get(api.notifications.unreadCount.path, isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    const count = await storage.getUnreadNotificationCount(userId);
+    res.json({ count });
+  });
+
+  app.patch(api.notifications.markRead.path, isAuthenticated, async (req: any, res) => {
+    const notifId = parseInt(req.params.id);
+    const updated = await storage.markNotificationRead(notifId);
+    res.json(updated);
+  });
+
+  // Connections - add notification
   app.post(api.connections.request.path, isAuthenticated, async (req: any, res) => {
     const userId = req.user.claims.sub;
     const input = api.connections.request.input.parse(req.body);
@@ -72,6 +91,15 @@ export async function registerRoutes(
       ...input,
       requesterId: userId,
     });
+
+    // Create notification for receiver
+    await storage.createNotification({
+      userId: input.receiverId,
+      type: "connection_request",
+      content: "Someone wants to connect with you!",
+      sourceId: connection.id.toString(),
+    });
+
     res.status(201).json(connection);
   });
 
