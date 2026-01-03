@@ -50,7 +50,7 @@ export function Sidebar() {
             <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300">
               <Sparkles className="w-6 h-6" />
             </div>
-            <h1 className="text-2xl font-bold font-display text-primary tracking-tight">Bloom</h1>
+            <h1 className="text-2xl font-bold font-display text-primary tracking-tight">Ummi Circle</h1>
           </Link>
         </div>
 

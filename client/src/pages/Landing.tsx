@@ -33,10 +33,10 @@ export default function Landing() {
         {/* Logo */}
         <div className="mb-12">
           <div className="w-16 h-16 bg-gradient-to-br from-primary to-rose-400 rounded-2xl flex items-center justify-center mx-auto shadow-xl shadow-primary/20 mb-6 rotate-3">
-            <span className="text-3xl text-white font-display font-bold">B</span>
+            <span className="text-3xl text-white font-display font-bold">U</span>
           </div>
           <h1 className="text-6xl md:text-8xl font-display font-bold text-foreground tracking-tight mb-6">
-            Bloom
+            Ummi Circle
           </h1>
           <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto font-light leading-relaxed">
             A safe, warm space for women to connect, support each other, and grow through every phase of life.
