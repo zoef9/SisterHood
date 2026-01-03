@@ -1,10 +1,10 @@
 import { db } from "./db";
 import {
-  users, profiles, connections, messages, questions, answers,
-  type InsertProfile, type InsertConnection, type InsertMessage, type InsertAnswer,
-  type Profile, type Connection, type Message, type Question, type Answer, type User
+  users, profiles, connections, messages, questions, answers, notifications,
+  type InsertProfile, type InsertConnection, type InsertMessage, type InsertAnswer, type InsertNotification,
+  type Profile, type Connection, type Message, type Question, type Answer, type User, type Notification, type UserWithProfile
 } from "@shared/schema";
-import { eq, or, and, desc, ne, ilike } from "drizzle-orm";
+import { eq, or, and, desc, ne, ilike, not, asc } from "drizzle-orm";
 import { authStorage, type IAuthStorage } from "./replit_integrations/auth/storage";
 
 export interface IStorage extends IAuthStorage {
