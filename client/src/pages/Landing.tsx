@@ -19,7 +19,7 @@ export default function Landing() {
 
   // If user is already logged in, redirect to home
   if (user) {
-    return <Redirect to="/" />;
+    return <Redirect to="/home" />;
   }
 
   return (
