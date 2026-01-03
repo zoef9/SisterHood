@@ -61,6 +61,7 @@ export default function Connections() {
             className="px-4 py-2 rounded-xl bg-muted/30 border-transparent focus:bg-white focus:border-primary/50 outline-none cursor-pointer"
           >
             <option value="">All Phases</option>
+            <option value="Woman without children">Woman without children</option>
             <option value="Pregnancy">Pregnancy</option>
             <option value="Motherhood">Motherhood</option>
             <option value="Menopause">Menopause</option>

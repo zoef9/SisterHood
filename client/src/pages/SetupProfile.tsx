@@ -18,6 +18,7 @@ const setupSchema = insertProfileSchema.extend({
 type SetupForm = z.infer<typeof setupSchema>;
 
 const PHASES = [
+  "Woman without children",
   "Trying to Conceive",
   "Pregnancy",
   "New Mom (0-1 year)",
