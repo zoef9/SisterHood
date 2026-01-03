@@ -1,0 +1,101 @@
+import { Link, useLocation } from "wouter";
+import { useAuth } from "@/hooks/use-auth";
+import { 
+  Home, 
+  User, 
+  Users, 
+  MessageCircle, 
+  Heart, 
+  LogOut,
+  Sparkles
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export function Sidebar() {
+  const [location] = useLocation();
+  const { user, logout } = useAuth();
+
+  const navItems = [
+    { href: "/", label: "Home", icon: Home },
+    { href: "/connections", label: "Connections", icon: Users },
+    { href: "/messages", label: "Messages", icon: MessageCircle },
+    { href: "/profile", label: "My Profile", icon: User },
+  ];
+
+  if (!user) return null;
+
+  return (
+    <>
+      {/* Mobile Bottom Nav */}
+      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-border/50 pb-safe md:hidden shadow-lg shadow-primary/10">
+        <div className="flex justify-around items-center h-16 px-4">
+          {navItems.map((item) => (
+            <Link key={item.href} href={item.href} className={cn(
+              "flex flex-col items-center justify-center p-2 rounded-lg transition-colors",
+              location === item.href 
+                ? "text-primary bg-primary/10" 
+                : "text-muted-foreground hover:text-primary hover:bg-muted"
+            )}>
+              <item.icon className="w-6 h-6" />
+              <span className="text-[10px] font-medium mt-1">{item.label}</span>
+            </Link>
+          ))}
+        </div>
+      </nav>
+
+      {/* Desktop Sidebar */}
+      <aside className="hidden md:flex flex-col w-64 h-screen fixed left-0 top-0 border-r border-border/60 bg-white/50 backdrop-blur-xl z-50">
+        <div className="p-8 pb-4">
+          <Link href="/" className="flex items-center gap-2 group cursor-pointer">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300">
+              <Sparkles className="w-6 h-6" />
+            </div>
+            <h1 className="text-2xl font-bold font-display text-primary tracking-tight">Bloom</h1>
+          </Link>
+        </div>
+
+        <div className="px-4 py-6 flex-1 overflow-y-auto">
+          <div className="space-y-1">
+            <h3 className="px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Menu</h3>
+            {navItems.map((item) => (
+              <Link key={item.href} href={item.href} className={cn(
+                "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group",
+                location === item.href 
+                  ? "bg-primary text-white shadow-lg shadow-primary/20" 
+                  : "text-muted-foreground hover:bg-primary/5 hover:text-primary"
+              )}>
+                <item.icon className={cn(
+                  "w-5 h-5 transition-transform group-hover:scale-110",
+                  location === item.href ? "text-white" : "text-current"
+                )} />
+                <span className="font-medium">{item.label}</span>
+              </Link>
+            ))}
+          </div>
+
+          <div className="mt-8">
+            <div className="bg-gradient-to-br from-rose-50 to-orange-50 rounded-2xl p-4 border border-rose-100">
+              <div className="flex items-center gap-2 text-rose-600 mb-2">
+                <Heart className="w-5 h-5 fill-rose-600" />
+                <span className="font-semibold text-sm">Safe Space</span>
+              </div>
+              <p className="text-xs text-rose-800/70 leading-relaxed">
+                Remember to be kind and supportive. We're all growing together.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-4 border-t border-border/50">
+          <button 
+            onClick={() => logout()}
+            className="flex items-center gap-3 w-full px-4 py-3 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all"
+          >
+            <LogOut className="w-5 h-5" />
+            <span className="font-medium">Sign Out</span>
+          </button>
+        </div>
+      </aside>
+    </>
+  );
+}
