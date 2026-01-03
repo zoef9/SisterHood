@@ -122,4 +122,4 @@ export type Message = typeof messages.$inferSelect;
 export type Question = typeof questions.$inferSelect;
 export type Answer = typeof answers.$inferSelect;
 
-export type UserWithProfile = typeof users.$inferSelect & { profile?: Profile };
+export type UserWithProfile = typeof users.$inferSelect & { profile?: Profile | null };
