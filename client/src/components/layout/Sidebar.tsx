@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+import logoImg from "@assets/image_1767565018492.png";
+
 export function Sidebar() {
   const [location] = useLocation();
   const { user, logout } = useAuth();
@@ -57,9 +59,9 @@ export function Sidebar() {
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex flex-col w-64 h-screen fixed left-0 top-0 border-r border-border/60 bg-white/50 backdrop-blur-xl z-50">
         <div className="p-8 pb-4">
-          <Link href="/" className="flex items-center gap-2 group cursor-pointer">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-rose-400 flex items-center justify-center text-white shadow-lg shadow-primary/20 group-hover:rotate-6 transition-transform">
-              <span className="text-xl font-display font-bold">N</span>
+          <Link href="/" className="flex items-center gap-3 group cursor-pointer">
+            <div className="w-12 h-12 rounded-xl overflow-hidden shadow-lg shadow-primary/20 group-hover:rotate-6 transition-transform">
+              <img src={logoImg} alt="NestVibe Logo" className="w-full h-full object-cover" />
             </div>
             <h1 className="text-2xl font-bold font-display text-primary tracking-tight">NestVibe</h1>
           </Link>
