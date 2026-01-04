@@ -23,7 +23,7 @@ export default function Messages() {
       {/* Chat List Sidebar */}
       <div className="w-80 border-r border-border bg-white flex flex-col h-screen fixed md:relative z-10">
         <div className="p-6 border-b border-border">
-          <h2 className="font-display font-bold text-2xl text-foreground">Messages</h2>
+          <h2 className="font-display font-bold text-2xl text-foreground">Berichten</h2>
         </div>
         <div className="flex-1 overflow-y-auto">
           {activeConnections.map((conn) => (
@@ -44,14 +44,14 @@ export default function Messages() {
                   {conn.otherUser.firstName} {conn.otherUser.lastName}
                 </h4>
                 <p className="text-xs text-muted-foreground truncate">
-                  {conn.message || "Start a conversation"}
+                  {conn.message || "Start een gesprek"}
                 </p>
               </div>
             </div>
           ))}
           {activeConnections.length === 0 && (
             <div className="p-8 text-center text-muted-foreground text-sm">
-              No connections yet. Find someone to chat with!
+              Nog geen connecties. Zoek iemand om mee te praten!
             </div>
           )}
         </div>
@@ -66,7 +66,7 @@ export default function Messages() {
             <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
               <Send className="w-6 h-6 text-muted-foreground" />
             </div>
-            <p>Select a conversation to start chatting</p>
+            <p>Selecteer een gesprek om te chatten</p>
           </div>
         )}
       </div>
@@ -122,7 +122,7 @@ function ChatWindow({ otherUserId, myId }: { otherUserId: string, myId: string }
         <input 
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          placeholder="Type a message..."
+          placeholder="Typ een bericht..."
           className="flex-1 bg-muted/30 border-transparent focus:bg-white focus:border-primary/30 rounded-xl px-4 py-3 outline-none transition-all"
         />
         <button 

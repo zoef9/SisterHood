@@ -9,25 +9,19 @@ import { Redirect } from "wouter";
 
 // Extend schema to ensure fields are required for setup
 const setupSchema = insertProfileSchema.extend({
-  bio: z.string().min(10, "Tell us a bit more about yourself"),
-  age: z.coerce.number().min(18, "Must be 18+"),
-  location: z.string().min(2, "Required"),
-  phase: z.string().min(1, "Please select a phase"),
+  bio: z.string().min(10, "Vertel ons wat meer over jezelf"),
+  age: z.coerce.number().min(18, "Je moet 18+ zijn"),
+  location: z.string().min(2, "Verplicht"),
+  phase: z.string().min(1, "Selecteer een fase"),
 });
 
 type SetupForm = z.infer<typeof setupSchema>;
 
 const PHASES = [
-  "Woman without children",
-  "Trying to Conceive",
-  "Pregnancy",
-  "New Mom (0-1 year)",
-  "Toddler Mom (1-3 years)",
-  "School Age Mom",
-  "Career & Balance",
-  "Empty Nest",
-  "Menopause",
-  "Wellness Journey"
+  "Single",
+  "Married",
+  "Mommy",
+  "Workaholic"
 ];
 
 export default function SetupProfile() {
@@ -63,10 +57,10 @@ export default function SetupProfile() {
             <Sparkles className="w-8 h-8" />
           </div>
           <h1 className="text-3xl md:text-4xl font-display font-bold text-foreground mb-3">
-            Let's get you settled in
+            Laten we je profiel instellen
           </h1>
           <p className="text-muted-foreground">
-            Help us find the right community for you by sharing a little about where you are in life.
+            Help ons de juiste community voor je te vinden door wat te delen over waar je staat in het leven.
           </p>
         </div>
 
@@ -74,12 +68,12 @@ export default function SetupProfile() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <label className="text-sm font-bold text-foreground">Your Age</label>
+              <label className="text-sm font-bold text-foreground">Je Leeftijd</label>
               <input
                 {...form.register("age")}
                 type="number"
                 className="w-full px-4 py-3 rounded-xl bg-muted/30 border-2 border-transparent focus:bg-white focus:border-primary/50 outline-none transition-all"
-                placeholder="e.g. 28"
+                placeholder="bijv. 28"
               />
               {form.formState.errors.age && (
                 <p className="text-xs text-destructive">{form.formState.errors.age.message}</p>
@@ -87,11 +81,11 @@ export default function SetupProfile() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-bold text-foreground">Location</label>
+              <label className="text-sm font-bold text-foreground">Locatie</label>
               <input
                 {...form.register("location")}
                 className="w-full px-4 py-3 rounded-xl bg-muted/30 border-2 border-transparent focus:bg-white focus:border-primary/50 outline-none transition-all"
-                placeholder="City, Country"
+                placeholder="Stad, Land"
               />
               {form.formState.errors.location && (
                 <p className="text-xs text-destructive">{form.formState.errors.location.message}</p>
@@ -100,8 +94,8 @@ export default function SetupProfile() {
           </div>
 
           <div className="space-y-3">
-            <label className="text-sm font-bold text-foreground">Which phase describes you best?</label>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+            <label className="text-sm font-bold text-foreground">Welke fase beschrijft jou het best?</label>
+            <div className="grid grid-cols-2 md:grid-cols-2 gap-3">
               {PHASES.map((phase) => (
                 <label 
                   key={phase} 
@@ -133,7 +127,7 @@ export default function SetupProfile() {
             <textarea
               {...form.register("bio")}
               className="w-full h-32 px-4 py-3 rounded-xl bg-muted/30 border-2 border-transparent focus:bg-white focus:border-primary/50 outline-none transition-all resize-none"
-              placeholder="Tell us about yourself, your hobbies, or what you're looking for in a friend..."
+              placeholder="Vertel ons over jezelf, je hobby's, of wat je zoekt in een vriendin..."
             />
             {form.formState.errors.bio && (
               <p className="text-xs text-destructive">{form.formState.errors.bio.message}</p>
@@ -145,7 +139,7 @@ export default function SetupProfile() {
             disabled={isPending}
             className="w-full py-4 bg-primary text-white rounded-xl font-bold text-lg shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/30 hover:-translate-y-1 transition-all disabled:opacity-50 disabled:transform-none"
           >
-            {isPending ? <Loader2 className="w-6 h-6 animate-spin mx-auto" /> : "Complete Profile"}
+            {isPending ? <Loader2 className="w-6 h-6 animate-spin mx-auto" /> : "Profiel Voltooien"}
           </button>
         </form>
       </div>

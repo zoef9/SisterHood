@@ -55,10 +55,10 @@ export function Sidebar() {
       <aside className="hidden md:flex flex-col w-64 h-screen fixed left-0 top-0 border-r border-border/60 bg-white/50 backdrop-blur-xl z-50">
         <div className="p-8 pb-4">
           <Link href="/" className="flex items-center gap-2 group cursor-pointer">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300">
-              <Sparkles className="w-6 h-6" />
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-rose-400 flex items-center justify-center text-white shadow-lg shadow-primary/20 group-hover:rotate-6 transition-transform">
+              <span className="text-xl font-display font-bold">N</span>
             </div>
-            <h1 className="text-2xl font-bold font-display text-primary tracking-tight">Ummi Circle</h1>
+            <h1 className="text-2xl font-bold font-display text-primary tracking-tight">NestVibe</h1>
           </Link>
         </div>
 

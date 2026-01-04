@@ -42,8 +42,8 @@ export default function Connections() {
       <main className="max-w-7xl mx-auto px-4 py-8 md:px-8">
         
         <header className="mb-8">
-          <h1 className="text-3xl font-display font-bold text-foreground">Find Your Tribe</h1>
-          <p className="text-muted-foreground mt-2">Connect with amazing women sharing your journey.</p>
+          <h1 className="text-3xl font-display font-bold text-foreground">Vind je Tribe</h1>
+          <p className="text-muted-foreground mt-2">Verbind met geweldige vrouwen die jouw reis delen.</p>
         </header>
 
         {/* Search/Filter Bar */}
@@ -51,7 +51,7 @@ export default function Connections() {
           <div className="flex-1 relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5" />
             <input 
-              placeholder="Search by location or name..." 
+              placeholder="Zoek op locatie of naam..." 
               className="w-full pl-10 pr-4 py-2 rounded-xl bg-muted/30 border-transparent focus:bg-white focus:border-primary/50 outline-none transition-all"
             />
           </div>
@@ -60,12 +60,11 @@ export default function Connections() {
             onChange={(e) => setFilterPhase(e.target.value)}
             className="px-4 py-2 rounded-xl bg-muted/30 border-transparent focus:bg-white focus:border-primary/50 outline-none cursor-pointer"
           >
-            <option value="">All Phases</option>
-            <option value="Woman without children">Woman without children</option>
-            <option value="Pregnancy">Pregnancy</option>
-            <option value="Motherhood">Motherhood</option>
-            <option value="Menopause">Menopause</option>
-            <option value="Career">Career</option>
+            <option value="">Alle Fasen</option>
+            <option value="Single">Single</option>
+            <option value="Married">Married</option>
+            <option value="Mommy">Mommy</option>
+            <option value="Workaholic">Workaholic</option>
           </select>
         </div>
 
@@ -79,7 +78,7 @@ export default function Connections() {
                 key={user.id} 
                 user={user} 
                 onAction={() => setSelectedUser(user)}
-                actionLabel="Connect"
+                actionLabel="Verbinden"
               />
             ))}
           </div>

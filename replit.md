@@ -1,8 +1,8 @@
-# Ummi Circle
+# NestVibe
 
 ## Overview
 
-Ummi Circle is a social networking platform designed as a safe, warm space for women to connect, support each other, and grow through every phase of life. The application allows users to create profiles indicating their life phase (pregnancy, motherhood, career, menopause, etc.), discover and connect with other women in similar phases, exchange messages, and participate in weekly community questions.
+NestVibe is a social networking platform designed as a safe, warm space for women to connect, support each other, and grow through every phase of life. The application allows users to create profiles indicating their life phase (Single, Married, Mommy, Workaholic), discover and connect with other women in similar phases, exchange messages, and participate in weekly community questions.
 
 ## User Preferences
 
