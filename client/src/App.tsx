@@ -16,9 +16,9 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Landing} />
-      <Route path="/home" component={Home} />
+      <Route path="/home" component={Connections} />
       <Route path="/setup-profile" component={SetupProfile} />
-      <Route path="/connections" component={Connections} />
+      <Route path="/connections" component={Home} />
       <Route path="/messages" component={Messages} />
       <Route path="/profile" component={UserProfile} />
       <Route path="/profile/:id" component={UserProfile} />

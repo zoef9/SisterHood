@@ -19,8 +19,8 @@ export function Sidebar() {
   const { unreadCount } = useNotifications();
 
   const navItems = [
-    { href: "/", label: "Home", icon: Home },
-    { href: "/connections", label: "Connecties", icon: Users },
+    { href: "/home", label: "Vind je Tribe", icon: Users },
+    { href: "/connections", label: "Weekly Talks", icon: Home },
     { href: "/messages", label: "Berichten", icon: MessageCircle },
     { href: "/profile", label: "Mijn Profiel", icon: User },
   ];

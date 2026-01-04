@@ -30,13 +30,12 @@ export default function Home() {
       <Sidebar />
       <main className="max-w-7xl mx-auto px-4 py-8 md:px-8">
         
-        {/* Header */}
         <header className="mb-12">
           <h1 className="text-4xl font-display font-bold text-foreground mb-2">
-            Welkom terug, {user.firstName}
+            Weekly Talks
           </h1>
           <p className="text-muted-foreground">
-            Je bent in de <span className="font-semibold text-primary">{myProfile.phase}</span> fase. Dit is er gaande.
+            Deel je ervaringen en verbind met de community.
           </p>
         </header>
 

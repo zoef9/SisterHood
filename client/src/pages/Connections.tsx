@@ -8,6 +8,7 @@ import { UserWithProfile } from "@shared/schema";
 import { Loader2, Check, X, Search } from "lucide-react";
 
 export default function Connections() {
+  const { user } = useAuth();
   const { useProfilesList } = useProfile();
   const { connections, isLoading: loadingConns } = useConnections();
   const { mutate: respond } = useRespondConnection();
@@ -42,8 +43,8 @@ export default function Connections() {
       <main className="max-w-7xl mx-auto px-4 py-8 md:px-8">
         
         <header className="mb-8">
-          <h1 className="text-3xl font-display font-bold text-foreground">Vind je Tribe</h1>
-          <p className="text-muted-foreground mt-2">Verbind met geweldige vrouwen die jouw reis delen.</p>
+          <h1 className="text-3xl font-display font-bold text-foreground">Welkom terug, {user?.firstName}</h1>
+          <p className="text-muted-foreground mt-2">Vind je Tribe en verbind met geweldige vrouwen.</p>
         </header>
 
         {/* Search/Filter Bar */}
