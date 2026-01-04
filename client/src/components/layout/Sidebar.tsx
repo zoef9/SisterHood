@@ -9,7 +9,8 @@ import {
   Heart, 
   LogOut,
   Sparkles,
-  Bell
+  Bell,
+  Calendar
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,7 @@ export function Sidebar() {
   const navItems = [
     { href: "/home", label: "Vind je Tribe", icon: Users },
     { href: "/connections", label: "Weekly Talks", icon: Home },
+    { href: "/events", label: "Events", icon: Calendar },
     { href: "/messages", label: "Berichten", icon: MessageCircle },
     { href: "/profile", label: "Mijn Profiel", icon: User },
   ];

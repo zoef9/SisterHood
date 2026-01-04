@@ -66,7 +66,10 @@ export default function Connections() {
             <option value="Single">Single</option>
             <option value="Married">Married</option>
             <option value="Mommy">Mommy</option>
-            <option value="Workaholic">Workaholic</option>
+            <option value="Career-focused">Career-focused</option>
+            <option value="Studerend">Studerend</option>
+            <option value="Burn-out">Burn-out</option>
+            <option value="Zoekende">Zoekende</option>
           </select>
         </div>
 

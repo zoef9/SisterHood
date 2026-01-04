@@ -21,7 +21,10 @@ const PHASES = [
   "Single",
   "Married",
   "Mommy",
-  "Workaholic"
+  "Career-focused",
+  "Studerend",
+  "Burn-out",
+  "Zoekende"
 ];
 
 export default function SetupProfile() {

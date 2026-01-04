@@ -20,7 +20,7 @@ const profileSchema = insertProfileSchema.extend({
 
 type ProfileForm = z.infer<typeof profileSchema>;
 
-const PHASES = ["Single", "Married", "Mommy", "Workaholic"];
+const PHASES = ["Single", "Married", "Mommy", "Career-focused", "Studerend", "Burn-out", "Zoekende"];
 
 export default function UserProfile() {
   const [, params] = useRoute("/profile/:id");

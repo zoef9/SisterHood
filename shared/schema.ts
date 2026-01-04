@@ -129,11 +129,50 @@ export const answersRelations = relations(answers, ({ one }) => ({
   }),
 }));
 
+export const events = pgTable("events", {
+  id: serial("id").primaryKey(),
+  creatorId: varchar("creator_id").notNull().references(() => users.id),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  location: text("location").notNull(), // "Online" or physical location
+  date: timestamp("date").notNull(),
+  type: text("type").notNull(), // "meetup", "workshop"
+  isOnline: boolean("is_online").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const eventRsvps = pgTable("event_rsvps", {
+  id: serial("id").primaryKey(),
+  eventId: integer("event_id").notNull().references(() => events.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const eventsRelations = relations(events, ({ one, many }) => ({
+  creator: one(users, {
+    fields: [events.creatorId],
+    references: [users.id],
+  }),
+  rsvps: many(eventRsvps),
+}));
+
+export const eventRsvpsRelations = relations(eventRsvps, ({ one }) => ({
+  event: one(events, {
+    fields: [eventRsvps.eventId],
+    references: [events.id],
+  }),
+  user: one(users, {
+    fields: [eventRsvps.userId],
+    references: [users.id],
+  }),
+}));
+
 // Schemas
 export const insertProfileSchema = createInsertSchema(profiles).omit({ id: true, userId: true });
 export const insertConnectionSchema = createInsertSchema(connections).omit({ id: true, createdAt: true, status: true, requesterId: true });
 export const insertMessageSchema = createInsertSchema(messages).omit({ id: true, createdAt: true, senderId: true });
 export const insertAnswerSchema = createInsertSchema(answers).omit({ id: true, createdAt: true, userId: true });
+export const insertEventSchema = createInsertSchema(events).omit({ id: true, creatorId: true, createdAt: true });
 
 // Types
 export type Profile = typeof profiles.$inferSelect;
@@ -142,5 +181,7 @@ export type Connection = typeof connections.$inferSelect;
 export type Message = typeof messages.$inferSelect;
 export type Question = typeof questions.$inferSelect;
 export type Answer = typeof answers.$inferSelect;
+export type Event = typeof events.$inferSelect;
+export type EventRsvp = typeof eventRsvps.$inferSelect;
 
 export type UserWithProfile = typeof users.$inferSelect & { profile?: Profile | null };
