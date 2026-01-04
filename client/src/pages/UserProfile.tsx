@@ -1,7 +1,7 @@
 import { Sidebar } from "@/components/layout/Sidebar";
 import { useProfile, useUpdateProfile } from "@/hooks/use-profile";
 import { useRoute } from "wouter";
-import { Loader2, MapPin, Calendar, Edit2, Check, X } from "lucide-react";
+import { Loader2, MapPin, Calendar, Edit2, Check, X, Users } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ConnectModal } from "@/components/modals/ConnectModal";
 import { useState } from "react";
@@ -10,6 +10,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertProfileSchema } from "@shared/schema";
 import { z } from "zod";
+import { useConnections } from "@/hooks/use-connections";
 
 const profileSchema = insertProfileSchema.extend({
   bio: z.string().min(10, "Vertel ons wat meer over jezelf"),
@@ -30,6 +31,7 @@ export default function UserProfile() {
   const { getProfile } = useProfile();
   const { data: profileUser, isLoading } = getProfile(userId!);
   const { mutate: updateProfile, isPending: isUpdating } = useUpdateProfile();
+  const { connections } = useConnections();
   const [isConnectOpen, setIsConnectOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
 
@@ -49,6 +51,9 @@ export default function UserProfile() {
 
   const profile = profileUser.profile;
   const isMe = user?.id === profileUser.id;
+  
+  // Get accepted connections if it's my profile
+  const friends = isMe ? connections?.filter(c => c.status === "accepted") : [];
 
   const onUpdate = (data: ProfileForm) => {
     updateProfile(data, {
@@ -157,6 +162,44 @@ export default function UserProfile() {
                   {profile?.bio || "Nog geen bio."}
                 </p>
               </section>
+
+              {/* Private Friends List for current user */}
+              {isMe && (
+                <section className="bg-white p-8 rounded-3xl shadow-sm border border-border">
+                  <div className="flex items-center gap-2 mb-6 text-primary">
+                    <Users className="w-6 h-6" />
+                    <h2 className="font-display font-bold text-xl">Mijn Tribe ({friends?.length || 0})</h2>
+                  </div>
+                  
+                  {friends && friends.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {friends.map((conn) => (
+                        <div key={conn.id} className="flex items-center gap-3 p-3 rounded-2xl bg-muted/30 border border-border hover:bg-white transition-all cursor-pointer" onClick={() => window.location.href = `/profile/${conn.otherUser.id}`}>
+                          <Avatar className="w-10 h-10 border border-white">
+                            <AvatarImage src={conn.otherUser.profileImageUrl || undefined} />
+                            <AvatarFallback className="text-xs bg-rose-50 text-rose-400">
+                              {conn.otherUser.firstName?.[0]}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="min-w-0">
+                            <p className="font-bold text-sm text-foreground truncate">
+                              {conn.otherUser.firstName} {conn.otherUser.lastName}
+                            </p>
+                            <p className="text-xs text-muted-foreground">Verbonden</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8 border-2 border-dashed border-muted rounded-2xl">
+                      <p className="text-muted-foreground text-sm">Nog geen connecties. Vind je tribe!</p>
+                    </div>
+                  )}
+                  <p className="mt-6 text-xs text-muted-foreground italic text-center">
+                    * Alleen jij kunt je connectielijst zien.
+                  </p>
+                </section>
+              )}
             </div>
             <div className="space-y-6">
               <div className="bg-rose-50 p-6 rounded-3xl border border-rose-100">
