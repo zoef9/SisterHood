@@ -23,6 +23,7 @@ export function Sidebar() {
     { href: "/home", label: "Vind je Tribe", icon: Users },
     { href: "/connections", label: "Weekly Talks", icon: Home },
     { href: "/events", label: "Events", icon: Calendar },
+    { href: "/groups", label: "Groepen", icon: Sparkles },
     { href: "/messages", label: "Berichten", icon: MessageCircle },
     { href: "/profile", label: "Mijn Profiel", icon: User },
   ];
