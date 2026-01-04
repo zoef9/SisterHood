@@ -20,9 +20,9 @@ export function Sidebar() {
 
   const navItems = [
     { href: "/", label: "Home", icon: Home },
-    { href: "/connections", label: "Connections", icon: Users },
-    { href: "/messages", label: "Messages", icon: MessageCircle },
-    { href: "/profile", label: "My Profile", icon: User },
+    { href: "/connections", label: "Connecties", icon: Users },
+    { href: "/messages", label: "Berichten", icon: MessageCircle },
+    { href: "/profile", label: "Mijn Profiel", icon: User },
   ];
 
   if (!user) return null;
@@ -40,7 +40,7 @@ export function Sidebar() {
                 : "text-muted-foreground hover:text-primary hover:bg-muted"
             )}>
               <item.icon className="w-6 h-6" />
-              {item.label === "Messages" && unreadCount > 0 && (
+              {item.label === "Berichten" && unreadCount > 0 && (
                 <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white ring-2 ring-white">
                   {unreadCount}
                 </span>
@@ -87,7 +87,7 @@ export function Sidebar() {
                   )} />
                   <span className="font-medium">{item.label}</span>
                 </div>
-                {item.label === "Messages" && unreadCount > 0 && location !== item.href && (
+                {item.label === "Berichten" && unreadCount > 0 && location !== item.href && (
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white group-hover:bg-primary/20 group-hover:text-primary transition-colors">
                     {unreadCount}
                   </span>
@@ -100,10 +100,10 @@ export function Sidebar() {
             <div className="bg-gradient-to-br from-rose-50 to-orange-50 rounded-2xl p-4 border border-rose-100">
               <div className="flex items-center gap-2 text-rose-600 mb-2">
                 <Heart className="w-5 h-5 fill-rose-600" />
-                <span className="font-semibold text-sm">Safe Space</span>
+                <span className="font-semibold text-sm">Veilige Plek</span>
               </div>
               <p className="text-xs text-rose-800/70 leading-relaxed">
-                Remember to be kind and supportive. We're all growing together.
+                Vergeet niet lief en ondersteunend te zijn. We groeien allemaal samen.
               </p>
             </div>
           </div>
@@ -115,7 +115,7 @@ export function Sidebar() {
             className="flex items-center gap-3 w-full px-4 py-3 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all"
           >
             <LogOut className="w-5 h-5" />
-            <span className="font-medium">Sign Out</span>
+            <span className="font-medium">Uitloggen</span>
           </button>
         </div>
       </aside>

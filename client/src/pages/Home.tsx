@@ -33,10 +33,10 @@ export default function Home() {
         {/* Header */}
         <header className="mb-12">
           <h1 className="text-4xl font-display font-bold text-foreground mb-2">
-            Welcome back, {user.firstName}
+            Welkom terug, {user.firstName}
           </h1>
           <p className="text-muted-foreground">
-            You're in the <span className="font-semibold text-primary">{myProfile.phase}</span> phase. Here's what's happening.
+            Je bent in de <span className="font-semibold text-primary">{myProfile.phase}</span> fase. Dit is er gaande.
           </p>
         </header>
 
@@ -53,7 +53,7 @@ export default function Home() {
               
               <div className="relative z-10">
                 <span className="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-600 text-xs font-bold uppercase tracking-wider mb-4">
-                  Weekly Discussion
+                  Weekly Talks
                 </span>
                 
                 {qLoading ? (
@@ -66,7 +66,7 @@ export default function Home() {
                     <AnswerSection questionId={currentQuestion.id} />
                   </>
                 ) : (
-                  <p className="text-muted-foreground italic">No question for this week yet.</p>
+                  <p className="text-muted-foreground italic">Nog geen vraag voor deze week.</p>
                 )}
               </div>
             </section>
@@ -74,9 +74,9 @@ export default function Home() {
             {/* Suggested Connections */}
             <section>
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xl font-display font-bold">Suggested for You</h3>
+                <h3 className="text-xl font-display font-bold">Aanbevolen voor Jou</h3>
                 <Link href="/connections" className="text-sm font-medium text-primary hover:underline">
-                  View All
+                  Bekijk Alles
                 </Link>
               </div>
               <SuggestedProfiles userPhase={myProfile.phase || ""} />
@@ -87,28 +87,28 @@ export default function Home() {
           {/* Right Sidebar - Stats/Info */}
           <div className="space-y-6">
             <div className="bg-gradient-to-br from-primary to-rose-400 rounded-3xl p-6 text-white shadow-xl shadow-primary/20">
-              <h3 className="font-display font-bold text-2xl mb-2">Your Tribe</h3>
+              <h3 className="font-display font-bold text-2xl mb-2">Jouw Tribe</h3>
               <p className="text-white/80 text-sm mb-6">
-                Connecting with others in the same phase can reduce stress and improve well-being.
+                Verbinden met anderen in dezelfde fase kan stress verminderen en welzijn verbeteren.
               </p>
               <Link href="/connections">
                 <button className="w-full py-3 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-xl font-semibold transition-all">
-                  Find Connections
+                  Vind Connecties
                 </button>
               </Link>
             </div>
 
             <div className="bg-white rounded-3xl p-6 border border-border">
-              <h3 className="font-display font-bold text-lg mb-4">Community Guidelines</h3>
+              <h3 className="font-display font-bold text-lg mb-4">Community Richtlijnen</h3>
               <ul className="space-y-3 text-sm text-muted-foreground">
                 <li className="flex gap-2">
-                  <span className="text-primary">•</span> Be kind and supportive
+                  <span className="text-primary">•</span> Wees lief en ondersteunend
                 </li>
                 <li className="flex gap-2">
-                  <span className="text-primary">•</span> Respect privacy
+                  <span className="text-primary">•</span> Zorg voor elkaar
                 </li>
                 <li className="flex gap-2">
-                  <span className="text-primary">•</span> No judgment zone
+                  <span className="text-primary">•</span> Geen oordeel zone
                 </li>
               </ul>
             </div>
@@ -139,7 +139,7 @@ function AnswerSection({ questionId }: { questionId: number }) {
         <input
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          placeholder="Share your thoughts..."
+          placeholder="Deel je gedachten..."
           className="flex-1 bg-muted/30 border-2 border-transparent focus:border-primary/20 focus:bg-white rounded-xl px-4 py-3 outline-none transition-all placeholder:text-muted-foreground/50"
           onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
         />
@@ -179,7 +179,7 @@ function AnswerSection({ questionId }: { questionId: number }) {
         ))}
         {answers?.length === 0 && (
           <p className="text-center text-muted-foreground text-sm py-4">
-            Be the first to share your experience!
+            Wees de eerste om je ervaring te delen!
           </p>
         )}
       </div>
@@ -204,12 +204,12 @@ function SuggestedProfiles({ userPhase }: { userPhase: string }) {
           user={user} 
           variant="compact"
           onAction={() => window.location.href = `/profile/${user.id}`}
-          actionLabel="View"
+          actionLabel="Bekijk"
         />
       ))}
       {suggested.length === 0 && (
         <div className="col-span-full p-8 text-center bg-white rounded-2xl border border-dashed border-border">
-          <p className="text-muted-foreground">No suggestions yet. Invite your friends!</p>
+          <p className="text-muted-foreground">Nog geen suggesties. Nodig je vrienden uit!</p>
         </div>
       )}
     </div>

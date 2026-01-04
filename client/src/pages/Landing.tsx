@@ -39,16 +39,16 @@ export default function Landing() {
             Ummi Circle
           </h1>
           <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto font-light leading-relaxed">
-            A safe, warm space for women to connect, support each other, and grow through every phase of life.
+            Een veilige, warme plek voor vrouwen om te verbinden, elkaar te steunen en te groeien door elke fase van het leven.
           </p>
         </div>
 
         {/* Feature Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16 max-w-4xl mx-auto">
           {[
-            { title: "Find Your Tribe", desc: "Connect with women in your life stage" },
-            { title: "Share & Grow", desc: "Weekly meaningful discussions" },
-            { title: "Safe Space", desc: "Verified community for real connections" },
+            { title: "Vind je Tribe", desc: "Verbind met vrouwen in jouw levensfase" },
+            { title: "Deel & Groei", desc: "Wekelijkse betekenisvolle gesprekken" },
+            { title: "Veilige Plek", desc: "Geverifieerde community voor echte connecties" },
           ].map((feature, i) => (
             <div key={i} className="bg-white/60 backdrop-blur-sm p-6 rounded-2xl border border-white/50 shadow-lg shadow-rose-900/5">
               <h3 className="font-display text-xl font-bold text-primary mb-2">{feature.title}</h3>
@@ -62,12 +62,12 @@ export default function Landing() {
           onClick={handleLogin}
           className="group relative px-8 py-4 bg-primary text-white rounded-full text-lg font-semibold shadow-xl shadow-primary/30 hover:shadow-2xl hover:shadow-primary/40 hover:-translate-y-1 transition-all duration-300 flex items-center gap-3"
         >
-          Join Our Community
+          Word Lid van onze Community
           <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
         </button>
         
         <p className="mt-8 text-sm text-muted-foreground/80">
-          Already a member? <button onClick={handleLogin} className="text-primary hover:underline font-medium">Sign in</button>
+          Al lid? <button onClick={handleLogin} className="text-primary hover:underline font-medium">Inloggen</button>
         </p>
 
       </main>
