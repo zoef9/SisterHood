@@ -13,6 +13,8 @@ import { z } from "zod";
 import { useConnections } from "@/hooks/use-connections";
 
 const profileSchema = insertProfileSchema.extend({
+  firstName: z.string().min(2, "Voornaam is verplicht"),
+  lastName: z.string().min(2, "Achternaam is verplicht"),
   bio: z.string().min(10, "Vertel ons wat meer over jezelf"),
   age: z.coerce.number().min(18, "Je moet 18+ zijn"),
   location: z.string().min(2, "Verplicht"),
@@ -37,11 +39,13 @@ export default function UserProfile() {
 
   const form = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
-    values: profileUser?.profile ? {
-      bio: profileUser.profile.bio || "",
-      age: profileUser.profile.age || 18,
-      location: profileUser.profile.location || "",
-      phase: profileUser.profile.phase || "",
+    values: profileUser ? {
+      firstName: profileUser.firstName || "",
+      lastName: profileUser.lastName || "",
+      bio: profileUser.profile?.bio || "",
+      age: profileUser.profile?.age || 18,
+      location: profileUser.profile?.location || "",
+      phase: profileUser.profile?.phase || "",
       isWoman: true
     } : undefined
   });
@@ -122,6 +126,14 @@ export default function UserProfile() {
         {isEditing ? (
           <form onSubmit={form.handleSubmit(onUpdate)} className="space-y-8 bg-white p-8 rounded-3xl shadow-sm border border-border">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <label className="text-sm font-bold text-foreground">Voornaam</label>
+                <input {...form.register("firstName")} className="w-full px-4 py-3 rounded-xl bg-muted/30 border-2 border-transparent focus:bg-white focus:border-primary/50 outline-none transition-all" />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-bold text-foreground">Achternaam</label>
+                <input {...form.register("lastName")} className="w-full px-4 py-3 rounded-xl bg-muted/30 border-2 border-transparent focus:bg-white focus:border-primary/50 outline-none transition-all" />
+              </div>
               <div className="space-y-2">
                 <label className="text-sm font-bold text-foreground">Leeftijd</label>
                 <input {...form.register("age")} type="number" className="w-full px-4 py-3 rounded-xl bg-muted/30 border-2 border-transparent focus:bg-white focus:border-primary/50 outline-none transition-all" />

@@ -28,14 +28,16 @@ export async function registerRoutes(
     let profile;
     const input = api.profiles.update.input.parse(req.body);
     
+    // Update user name if provided
+    const { firstName, lastName, ...profileInput } = input as any;
+    if (firstName || lastName) {
+      await storage.upsertUser({ id: userId, firstName, lastName });
+    }
+
     if (existing) {
-      profile = await storage.updateProfile(userId, input);
+      profile = await storage.updateProfile(userId, profileInput);
     } else {
-      // Create if not exists (upsert logic basically)
-      // Note: input is partial, so we might miss required fields if creating from scratch with partial input.
-      // Ideally UI ensures we send full profile on creation.
-      // Casting to any to satisfy type for creation if fields are missing (assuming user fills them)
-      profile = await storage.createProfile(userId, input as any);
+      profile = await storage.createProfile(userId, profileInput as any);
     }
     res.json(profile);
   });

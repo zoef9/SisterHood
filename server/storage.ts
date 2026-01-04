@@ -1,7 +1,6 @@
 import { db } from "./db";
 import {
   users, profiles, connections, messages, questions, answers, notifications,
-  type InsertProfile, type InsertConnection, type InsertMessage, type InsertAnswer, type InsertNotification,
   type Profile, type Connection, type Message, type Question, type Answer, type User, type Notification, type UserWithProfile
 } from "@shared/schema";
 import { eq, or, and, desc, ne, ilike, not, asc } from "drizzle-orm";
@@ -9,28 +8,28 @@ import { authStorage, type IAuthStorage } from "./replit_integrations/auth/stora
 
 export interface IStorage extends IAuthStorage {
   getProfile(userId: string): Promise<Profile | undefined>;
-  createProfile(userId: string, profile: InsertProfile): Promise<Profile>;
-  updateProfile(userId: string, profile: Partial<InsertProfile>): Promise<Profile>;
+  createProfile(userId: string, profile: any): Promise<Profile>;
+  updateProfile(userId: string, profile: any): Promise<Profile>;
   getProfiles(filters?: { age?: number; location?: string; phase?: string }, currentUserId?: string): Promise<(User & { profile: Profile | null })[]>;
   getUserWithProfile(userId: string): Promise<(User & { profile: Profile | null }) | undefined>;
   
-  createConnectionRequest(request: InsertConnection & { requesterId: string }): Promise<Connection>;
+  createConnectionRequest(request: any): Promise<Connection>;
   updateConnectionStatus(id: number, status: string): Promise<Connection>;
   getConnections(userId: string): Promise<(Connection & { otherUser: User })[]>;
   getConnection(id: number): Promise<Connection | undefined>;
 
-  sendMessage(message: InsertMessage & { senderId: string }): Promise<Message>;
+  sendMessage(message: any): Promise<Message>;
   getMessages(userId1: string, userId2: string): Promise<Message[]>;
 
   getCurrentQuestion(): Promise<Question | undefined>;
   getQuestions(): Promise<Question[]>;
-  createAnswer(answer: InsertAnswer & { userId: string }): Promise<Answer>;
+  createAnswer(answer: any): Promise<Answer>;
   getAnswers(questionId: number): Promise<(Answer & { user: User })[]>;
   
   getNotifications(userId: string): Promise<Notification[]>;
   getUnreadNotificationCount(userId: string): Promise<number>;
   markNotificationRead(id: number): Promise<Notification>;
-  createNotification(notification: InsertNotification): Promise<Notification>;
+  createNotification(notification: any): Promise<Notification>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -54,7 +53,7 @@ export class DatabaseStorage implements IStorage {
     return notif;
   }
 
-  async createNotification(notification: InsertNotification): Promise<Notification> {
+  async createNotification(notification: any): Promise<Notification> {
     const [notif] = await db.insert(notifications).values(notification).returning();
     return notif;
   }
@@ -64,222 +63,12 @@ export class DatabaseStorage implements IStorage {
     return profile;
   }
 
-  async createProfile(userId: string, profile: InsertProfile): Promise<Profile> {
+  async createProfile(userId: string, profile: any): Promise<Profile> {
     const [newProfile] = await db.insert(profiles).values({ ...profile, userId }).returning();
     return newProfile;
   }
 
-  async updateProfile(userId: string, updates: Partial<Profile>): Promise<Profile> {
-    const [updated] = await db.update(profiles).set(updates).where(eq(profiles.userId, userId)).returning();
-    return updated;
-  }
-
-  async getProfiles(filters: { age?: number; location?: string; phase?: string }, currentUserId: string): Promise<(User & { profile: Profile | null })[]> {
-    let query = db.select().from(users).leftJoin(profiles, eq(users.id, profiles.userId)).where(not(eq(users.id, currentUserId)));
-
-    if (filters.age) query = query.where(eq(profiles.age, filters.age));
-    if (filters.location) query = query.where(ilike(profiles.location, `%${filters.location}%`));
-    if (filters.phase) query = query.where(eq(profiles.phase, filters.phase));
-
-    const results = await query;
-    return results.map(r => ({ ...r.users, profile: r.profiles }));
-  }
-
-  async getUserWithProfile(userId: string): Promise<UserWithProfile | undefined> {
-    const [result] = await db.select().from(users).leftJoin(profiles, eq(users.id, profiles.userId)).where(eq(users.id, userId));
-    if (!result) return undefined;
-    return { ...result.users, profile: result.profiles };
-  }
-
-  async createConnectionRequest(request: InsertConnection): Promise<Connection> {
-    const [conn] = await db.insert(connections).values(request).returning();
-    return conn;
-  }
-
-  async updateConnectionStatus(id: number, status: string): Promise<Connection> {
-    const [conn] = await db.update(connections).set({ status }).where(eq(connections.id, id)).returning();
-    return conn;
-  }
-
-  async getConnections(userId: string): Promise<(Connection & { requester: User; receiver: User })[]> {
-    const results = await db.select({
-      connection: connections,
-    })
-    .from(connections)
-    .where(or(eq(connections.requesterId, userId), eq(connections.receiverId, userId)));
-    
-    const finalResults = await Promise.all(results.map(async (r) => {
-      const requester = await authStorage.getUser(r.connection.requesterId);
-      const receiver = await authStorage.getUser(r.connection.receiverId);
-      return {
-        ...r.connection,
-        requester: requester!,
-        receiver: receiver!
-      };
-    }));
-
-    return finalResults;
-  }
-
-  async sendMessage(message: InsertMessage): Promise<Message> {
-    const [msg] = await db.insert(messages).values(message).returning();
-    return msg;
-  }
-
-  async getMessages(userId1: string, userId2: string): Promise<Message[]> {
-    return await db.select().from(messages)
-      .where(or(
-        and(eq(messages.senderId, userId1), eq(messages.receiverId, userId2)),
-        and(eq(messages.senderId, userId2), eq(messages.receiverId, userId1))
-      ))
-      .orderBy(asc(messages.createdAt));
-  }
-
-  async getCurrentQuestion(): Promise<Question | undefined> {
-    const [q] = await db.select().from(questions).orderBy(desc(questions.createdAt)).limit(1);
-    return q;
-  }
-
-  async getQuestions(): Promise<Question[]> {
-    return await db.select().from(questions).orderBy(desc(questions.createdAt));
-  }
-
-  async createAnswer(answer: InsertAnswer & { userId: string }): Promise<Answer> {
-    const [a] = await db.insert(answers).values(answer).returning();
-    return a;
-  }
-
-  async getAnswers(questionId: number): Promise<(Answer & { user: User })[]> {
-    const results = await db.select().from(answers).leftJoin(users, eq(answers.userId, users.id)).where(eq(answers.questionId, questionId));
-    return results.map(r => ({ ...r.answers, user: r.users! }));
-  }
-
-  async seedQuestions(): Promise<void> {
-    const existing = await db.select().from(questions);
-    if (existing.length === 0) {
-      await db.insert(questions).values([
-        { content: "What's one thing you're grateful for today?" },
-        { content: "How are you practicing self-care this week?" },
-        { content: "What's a challenge you've overcome recently?" }
-      ]);
-    }
-  }
-
-  // Auth methods delegated to authStorage
-  getUser(id: string) { return authStorage.getUser(id); }
-  upsertUser(user: any) { return authStorage.upsertUser(user); }
-
-  async updateProfile(userId: string, updates: Partial<Profile>): Promise<Profile> {
-    const [updated] = await db.update(profiles).set(updates).where(eq(profiles.userId, userId)).returning();
-    return updated;
-  }
-
-  async getProfiles(filters: { age?: number; location?: string; phase?: string }, currentUserId: string): Promise<(User & { profile: Profile | null })[]> {
-    let query = db.select().from(users).leftJoin(profiles, eq(users.id, profiles.userId)).where(not(eq(users.id, currentUserId)));
-
-    if (filters.age) query = query.where(eq(profiles.age, filters.age));
-    if (filters.location) query = query.where(ilike(profiles.location, `%${filters.location}%`));
-    if (filters.phase) query = query.where(eq(profiles.phase, filters.phase));
-
-    const results = await query;
-    return results.map(r => ({ ...r.users, profile: r.profiles }));
-  }
-
-  async getUserWithProfile(userId: string): Promise<UserWithProfile | undefined> {
-    const [result] = await db.select().from(users).leftJoin(profiles, eq(users.id, profiles.userId)).where(eq(users.id, userId));
-    if (!result) return undefined;
-    return { ...result.users, profile: result.profiles };
-  }
-
-  async createConnectionRequest(request: InsertConnection): Promise<Connection> {
-    const [conn] = await db.insert(connections).values(request).returning();
-    return conn;
-  }
-
-  async updateConnectionStatus(id: number, status: string): Promise<Connection> {
-    const [conn] = await db.update(connections).set({ status }).where(eq(connections.id, id)).returning();
-    return conn;
-  }
-
-  async getConnections(userId: string): Promise<(Connection & { requester: User; receiver: User })[]> {
-    const results = await db.select({
-      connection: connections,
-      requester: users,
-      receiver: users
-    })
-    .from(connections)
-    .leftJoin(users, eq(connections.requesterId, users.id))
-    // We need a way to join users twice, but for now we'll just fetch users separately or map
-    .where(or(eq(connections.requesterId, userId), eq(connections.receiverId, userId)));
-    
-    // Improved mapping logic
-    const finalResults = await Promise.all(results.map(async (r) => {
-      const requester = await authStorage.getUser(r.connection.requesterId);
-      const receiver = await authStorage.getUser(r.connection.receiverId);
-      return {
-        ...r.connection,
-        requester: requester!,
-        receiver: receiver!
-      };
-    }));
-
-    return finalResults;
-  }
-
-  async sendMessage(message: InsertMessage): Promise<Message> {
-    const [msg] = await db.insert(messages).values(message).returning();
-    return msg;
-  }
-
-  async getMessages(userId1: string, userId2: string): Promise<Message[]> {
-    return await db.select().from(messages)
-      .where(or(
-        and(eq(messages.senderId, userId1), eq(messages.receiverId, userId2)),
-        and(eq(messages.senderId, userId2), eq(messages.receiverId, userId1))
-      ))
-      .orderBy(asc(messages.createdAt));
-  }
-
-  async getCurrentQuestion(): Promise<Question | undefined> {
-    const [q] = await db.select().from(questions).orderBy(desc(questions.createdAt)).limit(1);
-    return q;
-  }
-
-  async getQuestions(): Promise<Question[]> {
-    return await db.select().from(questions).orderBy(desc(questions.createdAt));
-  }
-
-  async createAnswer(answer: InsertAnswer & { userId: string }): Promise<Answer> {
-    const [a] = await db.insert(answers).values(answer).returning();
-    return a;
-  }
-
-  async getAnswers(questionId: number): Promise<(Answer & { user: User })[]> {
-    const results = await db.select().from(answers).leftJoin(users, eq(answers.userId, users.id)).where(eq(answers.questionId, questionId));
-    return results.map(r => ({ ...r.answers, user: r.users! }));
-  }
-
-  async seedQuestions(): Promise<void> {
-    const existing = await db.select().from(questions);
-    if (existing.length === 0) {
-      await db.insert(questions).values([
-        { content: "What's one thing you're grateful for today?" },
-        { content: "How are you practicing self-care this week?" },
-        { content: "What's a challenge you've overcome recently?" }
-      ]);
-    }
-  }
-
-  // Auth methods delegated to authStorage
-  getUser(id: string) { return authStorage.getUser(id); }
-  upsertUser(user: any) { return authStorage.upsertUser(user); }
-
-  async createProfile(userId: string, profile: InsertProfile): Promise<Profile> {
-    const [newProfile] = await db.insert(profiles).values({ ...profile, userId }).returning();
-    return newProfile;
-  }
-
-  async updateProfile(userId: string, updates: Partial<InsertProfile>): Promise<Profile> {
+  async updateProfile(userId: string, updates: any): Promise<Profile> {
     const [updated] = await db.update(profiles).set(updates).where(eq(profiles.userId, userId)).returning();
     return updated;
   }
@@ -292,15 +81,8 @@ export class DatabaseStorage implements IStorage {
     .from(users)
     .leftJoin(profiles, eq(users.id, profiles.userId));
 
-    if (currentUserId) {
-      // Exclude current user
-      // Note: filter logic needs to be careful with joins. 
-      // Drizzle doesn't support .where(ne(users.id, currentUserId)) directly on the join result easily in one chain without careful construction
-    }
-
     const results = await query;
     
-    // Filter in memory for simplicity or refine query
     return results.map(r => ({ ...r.user, profile: r.profile }))
       .filter(u => u.id !== currentUserId)
       .filter(u => {
@@ -324,7 +106,7 @@ export class DatabaseStorage implements IStorage {
     return { ...result.user, profile: result.profile };
   }
 
-  async createConnectionRequest(request: InsertConnection & { requesterId: string }): Promise<Connection> {
+  async createConnectionRequest(request: any): Promise<Connection> {
     const [conn] = await db.insert(connections).values(request).returning();
     return conn;
   }
@@ -357,7 +139,7 @@ export class DatabaseStorage implements IStorage {
     return conn;
   }
 
-  async sendMessage(message: InsertMessage & { senderId: string }): Promise<Message> {
+  async sendMessage(message: any): Promise<Message> {
     const [msg] = await db.insert(messages).values(message).returning();
     return msg;
   }
@@ -368,7 +150,7 @@ export class DatabaseStorage implements IStorage {
         and(eq(messages.senderId, userId1), eq(messages.receiverId, userId2)),
         and(eq(messages.senderId, userId2), eq(messages.receiverId, userId1))
       )
-    ).orderBy(desc(messages.createdAt));
+    ).orderBy(asc(messages.createdAt));
   }
 
   async getCurrentQuestion(): Promise<Question | undefined> {
@@ -380,7 +162,7 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(questions).orderBy(desc(questions.weekStartDate));
   }
 
-  async createAnswer(answer: InsertAnswer & { userId: string }): Promise<Answer> {
+  async createAnswer(answer: any): Promise<Answer> {
     const [ans] = await db.insert(answers).values(answer).returning();
     return ans;
   }
@@ -406,6 +188,9 @@ export class DatabaseStorage implements IStorage {
       ]);
     }
   }
+
+  getUser(id: string) { return authStorage.getUser(id); }
+  upsertUser(user: any) { return authStorage.upsertUser(user); }
 }
 
 export const storage = new DatabaseStorage();
