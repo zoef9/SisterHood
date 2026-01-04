@@ -1,3 +1,4 @@
+import { useAuth } from "@/hooks/use-auth";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { useProfile } from "@/hooks/use-profile";
 import { useConnections, useRespondConnection } from "@/hooks/use-connections";
