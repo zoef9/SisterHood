@@ -194,7 +194,8 @@ export async function registerRoutes(
 
   app.post(api.events.create.path, isAuthenticated, async (req: any, res) => {
     const userId = req.user.claims.sub;
-    const input = api.events.create.input.parse(req.body);
+    const body = { ...req.body, date: new Date(req.body.date) };
+    const input = api.events.create.input.parse(body);
     const event = await storage.createEvent(userId, input);
     res.status(201).json(event);
   });
