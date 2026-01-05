@@ -62,7 +62,7 @@ export default function Connections() {
             onChange={(e) => setFilterPhase(e.target.value)}
             className="px-4 py-2 rounded-xl bg-muted/30 border-transparent focus:bg-white focus:border-primary/50 outline-none cursor-pointer"
           >
-            <option value="">Alle Fasen</option>
+            <option value="">Fasen</option>
             <option value="Single">Single</option>
             <option value="Married">Married</option>
             <option value="Mommy">Mommy</option>
