@@ -2,7 +2,6 @@ import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { useNotifications } from "@/hooks/use-notifications";
 import { 
-  Home, 
   User, 
   Users, 
   MessageCircle, 
@@ -21,9 +20,8 @@ export function Sidebar() {
 
   const navItems = [
     { href: "/home", label: "Vind je Tribe", icon: Users },
-    { href: "/connections", label: "Weekly Talks", icon: Home },
     { href: "/events", label: "Events", icon: Calendar },
-    { href: "/groups", label: "Groepen", icon: Sparkles },
+    { href: "/groups", label: "Group Talks", icon: Sparkles },
     { href: "/messages", label: "Berichten", icon: MessageCircle },
     { href: "/profile", label: "Mijn Profiel", icon: User },
   ];

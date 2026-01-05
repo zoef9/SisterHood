@@ -7,7 +7,6 @@ import { NotificationListener } from "@/components/notifications/NotificationLis
 import Landing from "@/pages/Landing";
 import Home from "@/pages/Home";
 import SetupProfile from "@/pages/SetupProfile";
-import Connections from "@/pages/Connections";
 import Messages from "@/pages/Messages";
 import UserProfile from "@/pages/UserProfile";
 import Events from "@/pages/Events";
@@ -18,9 +17,8 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Landing} />
-      <Route path="/home" component={Connections} />
+      <Route path="/home" component={Home} />
       <Route path="/setup-profile" component={SetupProfile} />
-      <Route path="/connections" component={Home} />
       <Route path="/events" component={Events} />
       <Route path="/groups" component={Groups} />
       <Route path="/messages" component={Messages} />
