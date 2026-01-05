@@ -20,8 +20,8 @@ export function Sidebar() {
 
   const navItems = [
     { href: "/home", label: "Vind je Tribe", icon: Users },
-    { href: "/events", label: "Events", icon: Calendar },
     { href: "/groups", label: "Group Talks", icon: Sparkles },
+    { href: "/events", label: "Meetups", icon: Calendar },
     { href: "/messages", label: "Berichten", icon: MessageCircle },
     { href: "/profile", label: "Mijn Profiel", icon: User },
   ];
