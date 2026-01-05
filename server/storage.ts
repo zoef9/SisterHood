@@ -1,7 +1,9 @@
 import { db } from "./db";
 import {
   users, profiles, connections, messages, questions, answers, notifications,
-  type Profile, type Connection, type Message, type Question, type Answer, type User, type Notification, type UserWithProfile
+  events, eventRsvps, groups, groupMembers, groupMessages,
+  type Profile, type Connection, type Message, type Question, type Answer, type User, type Notification, type UserWithProfile,
+  type Event, type EventRsvp, type Group, type GroupMember, type GroupMessage
 } from "@shared/schema";
 import { eq, or, and, desc, ne, ilike, not, asc } from "drizzle-orm";
 import { authStorage, type IAuthStorage } from "./replit_integrations/auth/storage";
@@ -30,6 +32,24 @@ export interface IStorage extends IAuthStorage {
   getUnreadNotificationCount(userId: string): Promise<number>;
   markNotificationRead(id: number): Promise<Notification>;
   createNotification(notification: any): Promise<Notification>;
+  
+  // Events
+  getEvents(): Promise<(Event & { creator: User; rsvpCount: number })[]>;
+  getEvent(id: number): Promise<(Event & { creator: User; rsvps: (EventRsvp & { user: User })[] }) | undefined>;
+  createEvent(creatorId: string, event: any): Promise<Event>;
+  rsvpEvent(eventId: number, userId: string): Promise<EventRsvp>;
+  unrsvpEvent(eventId: number, userId: string): Promise<void>;
+  getUserRsvps(userId: string): Promise<number[]>;
+  
+  // Groups
+  getGroups(): Promise<(Group & { creator: User; memberCount: number })[]>;
+  getGroup(id: number): Promise<(Group & { creator: User; members: (GroupMember & { user: User })[] }) | undefined>;
+  createGroup(creatorId: string, group: any): Promise<Group>;
+  joinGroup(groupId: number, userId: string): Promise<GroupMember>;
+  leaveGroup(groupId: number, userId: string): Promise<void>;
+  getGroupMessages(groupId: number): Promise<(GroupMessage & { user: User })[]>;
+  sendGroupMessage(groupId: number, userId: string, content: string): Promise<GroupMessage>;
+  getUserGroups(userId: string): Promise<number[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -187,6 +207,152 @@ export class DatabaseStorage implements IStorage {
         { content: "What is your favorite self-care routine?" },
       ]);
     }
+  }
+
+  // Events
+  async getEvents(): Promise<(Event & { creator: User; rsvpCount: number })[]> {
+    const allEvents = await db.select({
+      event: events,
+      creator: users,
+    }).from(events)
+      .innerJoin(users, eq(events.creatorId, users.id))
+      .orderBy(asc(events.date));
+    
+    const result = await Promise.all(allEvents.map(async (e) => {
+      const rsvps = await db.select().from(eventRsvps).where(eq(eventRsvps.eventId, e.event.id));
+      return { ...e.event, creator: e.creator, rsvpCount: rsvps.length };
+    }));
+    return result;
+  }
+
+  async getEvent(id: number): Promise<(Event & { creator: User; rsvps: (EventRsvp & { user: User })[] }) | undefined> {
+    const [eventData] = await db.select({
+      event: events,
+      creator: users,
+    }).from(events)
+      .innerJoin(users, eq(events.creatorId, users.id))
+      .where(eq(events.id, id));
+    
+    if (!eventData) return undefined;
+    
+    const rsvpData = await db.select({
+      rsvp: eventRsvps,
+      user: users,
+    }).from(eventRsvps)
+      .innerJoin(users, eq(eventRsvps.userId, users.id))
+      .where(eq(eventRsvps.eventId, id));
+    
+    return {
+      ...eventData.event,
+      creator: eventData.creator,
+      rsvps: rsvpData.map(r => ({ ...r.rsvp, user: r.user })),
+    };
+  }
+
+  async createEvent(creatorId: string, event: any): Promise<Event> {
+    const [newEvent] = await db.insert(events).values({ ...event, creatorId }).returning();
+    return newEvent;
+  }
+
+  async rsvpEvent(eventId: number, userId: string): Promise<EventRsvp> {
+    const existing = await db.select().from(eventRsvps)
+      .where(and(eq(eventRsvps.eventId, eventId), eq(eventRsvps.userId, userId)));
+    if (existing.length > 0) {
+      return existing[0];
+    }
+    const [rsvp] = await db.insert(eventRsvps).values({ eventId, userId }).returning();
+    return rsvp;
+  }
+
+  async unrsvpEvent(eventId: number, userId: string): Promise<void> {
+    await db.delete(eventRsvps).where(and(eq(eventRsvps.eventId, eventId), eq(eventRsvps.userId, userId)));
+  }
+
+  async getUserRsvps(userId: string): Promise<number[]> {
+    const rsvps = await db.select().from(eventRsvps).where(eq(eventRsvps.userId, userId));
+    return rsvps.map(r => r.eventId);
+  }
+
+  // Groups
+  async getGroups(): Promise<(Group & { creator: User; memberCount: number })[]> {
+    const allGroups = await db.select({
+      group: groups,
+      creator: users,
+    }).from(groups)
+      .innerJoin(users, eq(groups.creatorId, users.id))
+      .orderBy(desc(groups.createdAt));
+    
+    const result = await Promise.all(allGroups.map(async (g) => {
+      const members = await db.select().from(groupMembers).where(eq(groupMembers.groupId, g.group.id));
+      return { ...g.group, creator: g.creator, memberCount: members.length };
+    }));
+    return result;
+  }
+
+  async getGroup(id: number): Promise<(Group & { creator: User; members: (GroupMember & { user: User })[] }) | undefined> {
+    const [groupData] = await db.select({
+      group: groups,
+      creator: users,
+    }).from(groups)
+      .innerJoin(users, eq(groups.creatorId, users.id))
+      .where(eq(groups.id, id));
+    
+    if (!groupData) return undefined;
+    
+    const memberData = await db.select({
+      member: groupMembers,
+      user: users,
+    }).from(groupMembers)
+      .innerJoin(users, eq(groupMembers.userId, users.id))
+      .where(eq(groupMembers.groupId, id));
+    
+    return {
+      ...groupData.group,
+      creator: groupData.creator,
+      members: memberData.map(m => ({ ...m.member, user: m.user })),
+    };
+  }
+
+  async createGroup(creatorId: string, group: any): Promise<Group> {
+    const [newGroup] = await db.insert(groups).values({ ...group, creatorId }).returning();
+    await db.insert(groupMembers).values({ groupId: newGroup.id, userId: creatorId });
+    return newGroup;
+  }
+
+  async joinGroup(groupId: number, userId: string): Promise<GroupMember> {
+    const existing = await db.select().from(groupMembers)
+      .where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId)));
+    if (existing.length > 0) {
+      return existing[0];
+    }
+    const [member] = await db.insert(groupMembers).values({ groupId, userId }).returning();
+    return member;
+  }
+
+  async leaveGroup(groupId: number, userId: string): Promise<void> {
+    await db.delete(groupMembers).where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId)));
+  }
+
+  async getGroupMessages(groupId: number): Promise<(GroupMessage & { user: User })[]> {
+    const msgs = await db.select({
+      message: groupMessages,
+      user: users,
+    }).from(groupMessages)
+      .innerJoin(users, eq(groupMessages.userId, users.id))
+      .where(eq(groupMessages.groupId, groupId))
+      .orderBy(asc(groupMessages.createdAt));
+    
+    return msgs.map(m => ({ ...m.message, user: m.user }));
+  }
+
+  async sendGroupMessage(groupId: number, userId: string, content: string): Promise<GroupMessage> {
+    const [msg] = await db.insert(groupMessages).values({ groupId, userId, content }).returning();
+    return msg;
+  }
+
+  async getUserGroups(userId: string): Promise<number[]> {
+    const memberships = await db.select().from(groupMembers).where(eq(groupMembers.userId, userId));
+    return memberships.map(m => m.groupId);
   }
 
   getUser(id: string) { return authStorage.getUser(id); }

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { insertProfileSchema, insertConnectionSchema, insertMessageSchema, insertAnswerSchema, profiles, connections, messages, questions, answers, users } from "./schema";
+import { insertProfileSchema, insertConnectionSchema, insertMessageSchema, insertAnswerSchema, insertEventSchema, insertGroupSchema, profiles, connections, messages, questions, answers, users, notifications, events, eventRsvps, groups, groupMembers, groupMessages } from "./schema";
 
 export const errorSchemas = {
   validation: z.object({
@@ -156,6 +156,118 @@ export const api = {
       path: "/api/notifications/unread-count",
       responses: {
         200: z.object({ count: z.number() }),
+      },
+    },
+  },
+  events: {
+    list: {
+      method: "GET" as const,
+      path: "/api/events",
+      responses: {
+        200: z.array(z.custom<typeof events.$inferSelect & { creator: typeof users.$inferSelect; rsvpCount: number }>()),
+      },
+    },
+    get: {
+      method: "GET" as const,
+      path: "/api/events/:id",
+      responses: {
+        200: z.custom<typeof events.$inferSelect & { creator: typeof users.$inferSelect; rsvps: (typeof eventRsvps.$inferSelect & { user: typeof users.$inferSelect })[] }>(),
+        404: errorSchemas.notFound,
+      },
+    },
+    create: {
+      method: "POST" as const,
+      path: "/api/events",
+      input: insertEventSchema,
+      responses: {
+        201: z.custom<typeof events.$inferSelect>(),
+        400: errorSchemas.validation,
+      },
+    },
+    rsvp: {
+      method: "POST" as const,
+      path: "/api/events/:id/rsvp",
+      responses: {
+        201: z.custom<typeof eventRsvps.$inferSelect>(),
+        400: errorSchemas.validation,
+      },
+    },
+    unrsvp: {
+      method: "DELETE" as const,
+      path: "/api/events/:id/rsvp",
+      responses: {
+        204: z.undefined(),
+      },
+    },
+    myRsvps: {
+      method: "GET" as const,
+      path: "/api/events/my-rsvps",
+      responses: {
+        200: z.array(z.number()),
+      },
+    },
+  },
+  groups: {
+    list: {
+      method: "GET" as const,
+      path: "/api/groups",
+      responses: {
+        200: z.array(z.custom<typeof groups.$inferSelect & { creator: typeof users.$inferSelect; memberCount: number }>()),
+      },
+    },
+    get: {
+      method: "GET" as const,
+      path: "/api/groups/:id",
+      responses: {
+        200: z.custom<typeof groups.$inferSelect & { creator: typeof users.$inferSelect; members: (typeof groupMembers.$inferSelect & { user: typeof users.$inferSelect })[] }>(),
+        404: errorSchemas.notFound,
+      },
+    },
+    create: {
+      method: "POST" as const,
+      path: "/api/groups",
+      input: insertGroupSchema,
+      responses: {
+        201: z.custom<typeof groups.$inferSelect>(),
+        400: errorSchemas.validation,
+      },
+    },
+    join: {
+      method: "POST" as const,
+      path: "/api/groups/:id/join",
+      responses: {
+        201: z.custom<typeof groupMembers.$inferSelect>(),
+        400: errorSchemas.validation,
+      },
+    },
+    leave: {
+      method: "DELETE" as const,
+      path: "/api/groups/:id/leave",
+      responses: {
+        204: z.undefined(),
+      },
+    },
+    messages: {
+      method: "GET" as const,
+      path: "/api/groups/:id/messages",
+      responses: {
+        200: z.array(z.custom<typeof groupMessages.$inferSelect & { user: typeof users.$inferSelect }>()),
+      },
+    },
+    sendMessage: {
+      method: "POST" as const,
+      path: "/api/groups/:id/messages",
+      input: z.object({ content: z.string() }),
+      responses: {
+        201: z.custom<typeof groupMessages.$inferSelect>(),
+        400: errorSchemas.validation,
+      },
+    },
+    myGroups: {
+      method: "GET" as const,
+      path: "/api/groups/my-groups",
+      responses: {
+        200: z.array(z.number()),
       },
     },
   },

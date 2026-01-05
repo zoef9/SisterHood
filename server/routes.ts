@@ -171,6 +171,104 @@ export async function registerRoutes(
     res.json(answers);
   });
 
+  // Events
+  app.get(api.events.myRsvps.path, isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    const rsvps = await storage.getUserRsvps(userId);
+    res.json(rsvps);
+  });
+
+  app.get(api.events.list.path, isAuthenticated, async (req: any, res) => {
+    const events = await storage.getEvents();
+    res.json(events);
+  });
+
+  app.get(api.events.get.path, isAuthenticated, async (req: any, res) => {
+    const eventId = parseInt(req.params.id);
+    const event = await storage.getEvent(eventId);
+    if (!event) {
+      return res.status(404).json({ message: "Event not found" });
+    }
+    res.json(event);
+  });
+
+  app.post(api.events.create.path, isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    const input = api.events.create.input.parse(req.body);
+    const event = await storage.createEvent(userId, input);
+    res.status(201).json(event);
+  });
+
+  app.post(api.events.rsvp.path, isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    const eventId = parseInt(req.params.id);
+    const rsvp = await storage.rsvpEvent(eventId, userId);
+    res.status(201).json(rsvp);
+  });
+
+  app.delete(api.events.unrsvp.path, isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    const eventId = parseInt(req.params.id);
+    await storage.unrsvpEvent(eventId, userId);
+    res.status(204).send();
+  });
+
+  // Groups
+  app.get(api.groups.myGroups.path, isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    const groups = await storage.getUserGroups(userId);
+    res.json(groups);
+  });
+
+  app.get(api.groups.list.path, isAuthenticated, async (req: any, res) => {
+    const groups = await storage.getGroups();
+    res.json(groups);
+  });
+
+  app.get(api.groups.get.path, isAuthenticated, async (req: any, res) => {
+    const groupId = parseInt(req.params.id);
+    const group = await storage.getGroup(groupId);
+    if (!group) {
+      return res.status(404).json({ message: "Group not found" });
+    }
+    res.json(group);
+  });
+
+  app.post(api.groups.create.path, isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    const input = api.groups.create.input.parse(req.body);
+    const group = await storage.createGroup(userId, input);
+    res.status(201).json(group);
+  });
+
+  app.post(api.groups.join.path, isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    const groupId = parseInt(req.params.id);
+    const member = await storage.joinGroup(groupId, userId);
+    res.status(201).json(member);
+  });
+
+  app.delete(api.groups.leave.path, isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    const groupId = parseInt(req.params.id);
+    await storage.leaveGroup(groupId, userId);
+    res.status(204).send();
+  });
+
+  app.get(api.groups.messages.path, isAuthenticated, async (req: any, res) => {
+    const groupId = parseInt(req.params.id);
+    const messages = await storage.getGroupMessages(groupId);
+    res.json(messages);
+  });
+
+  app.post(api.groups.sendMessage.path, isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    const groupId = parseInt(req.params.id);
+    const { content } = api.groups.sendMessage.input.parse(req.body);
+    const message = await storage.sendGroupMessage(groupId, userId, content);
+    res.status(201).json(message);
+  });
+
   // Seed questions on startup
   await storage.seedQuestions();
 

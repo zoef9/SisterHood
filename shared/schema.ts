@@ -145,7 +145,7 @@ export const eventRsvps = pgTable("event_rsvps", {
   id: serial("id").primaryKey(),
   eventId: integer("event_id").notNull().references(() => events.id),
   userId: varchar("user_id").notNull().references(() => users.id),
-  createdAt: timestamp("created_at").defaultNow(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
 export const eventsRelations = relations(events, ({ one, many }) => ({
@@ -167,12 +167,70 @@ export const eventRsvpsRelations = relations(eventRsvps, ({ one }) => ({
   }),
 }));
 
+// Groups tables
+export const groups = pgTable("groups", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  phase: text("phase"), // Filter by life phase
+  creatorId: varchar("creator_id").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const groupMembers = pgTable("group_members", {
+  id: serial("id").primaryKey(),
+  groupId: integer("group_id").notNull().references(() => groups.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  joinedAt: timestamp("joined_at").notNull().defaultNow(),
+});
+
+export const groupMessages = pgTable("group_messages", {
+  id: serial("id").primaryKey(),
+  groupId: integer("group_id").notNull().references(() => groups.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const groupsRelations = relations(groups, ({ one, many }) => ({
+  creator: one(users, {
+    fields: [groups.creatorId],
+    references: [users.id],
+  }),
+  members: many(groupMembers),
+  messages: many(groupMessages),
+}));
+
+export const groupMembersRelations = relations(groupMembers, ({ one }) => ({
+  group: one(groups, {
+    fields: [groupMembers.groupId],
+    references: [groups.id],
+  }),
+  user: one(users, {
+    fields: [groupMembers.userId],
+    references: [users.id],
+  }),
+}));
+
+export const groupMessagesRelations = relations(groupMessages, ({ one }) => ({
+  group: one(groups, {
+    fields: [groupMessages.groupId],
+    references: [groups.id],
+  }),
+  user: one(users, {
+    fields: [groupMessages.userId],
+    references: [users.id],
+  }),
+}));
+
 // Schemas
 export const insertProfileSchema = createInsertSchema(profiles).omit({ id: true, userId: true });
 export const insertConnectionSchema = createInsertSchema(connections).omit({ id: true, createdAt: true, status: true, requesterId: true });
 export const insertMessageSchema = createInsertSchema(messages).omit({ id: true, createdAt: true, senderId: true });
 export const insertAnswerSchema = createInsertSchema(answers).omit({ id: true, createdAt: true, userId: true });
 export const insertEventSchema = createInsertSchema(events).omit({ id: true, creatorId: true, createdAt: true });
+export const insertGroupSchema = createInsertSchema(groups).omit({ id: true, creatorId: true, createdAt: true });
+export const insertGroupMessageSchema = createInsertSchema(groupMessages).omit({ id: true, userId: true, createdAt: true });
 
 // Types
 export type Profile = typeof profiles.$inferSelect;
@@ -183,5 +241,8 @@ export type Question = typeof questions.$inferSelect;
 export type Answer = typeof answers.$inferSelect;
 export type Event = typeof events.$inferSelect;
 export type EventRsvp = typeof eventRsvps.$inferSelect;
+export type Group = typeof groups.$inferSelect;
+export type GroupMember = typeof groupMembers.$inferSelect;
+export type GroupMessage = typeof groupMessages.$inferSelect;
 
 export type UserWithProfile = typeof users.$inferSelect & { profile?: Profile | null };

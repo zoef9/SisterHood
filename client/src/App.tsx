@@ -10,6 +10,8 @@ import SetupProfile from "@/pages/SetupProfile";
 import Connections from "@/pages/Connections";
 import Messages from "@/pages/Messages";
 import UserProfile from "@/pages/UserProfile";
+import Events from "@/pages/Events";
+import Groups from "@/pages/Groups";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -19,6 +21,8 @@ function Router() {
       <Route path="/home" component={Connections} />
       <Route path="/setup-profile" component={SetupProfile} />
       <Route path="/connections" component={Home} />
+      <Route path="/events" component={Events} />
+      <Route path="/groups" component={Groups} />
       <Route path="/messages" component={Messages} />
       <Route path="/profile" component={UserProfile} />
       <Route path="/profile/:id" component={UserProfile} />
