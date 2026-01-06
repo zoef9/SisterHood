@@ -63,3 +63,4 @@ Preferred communication style: Simple, everyday language.
 ### Development Tools
 - **Vite**: Development server with HMR
 - **Replit Plugins**: Runtime error overlay, cartographer, dev banner (development only)
+- Test commit
